@@ -1731,7 +1731,7 @@ class Crawl:
 
     def start(
         self,
-        url: str,
+        url: Optional[str] = None,
         max_pages: Optional[int] = None,
         max_depth: Optional[int] = None,
         same_host: Optional[bool] = None,
@@ -1744,13 +1744,19 @@ class Crawl:
         proxy: Optional[Proxy] = None,
         browser: Optional[Union[bool, JSON]] = None,
         block_ads: Optional[bool] = None,
+        urls: Optional[Sequence[str]] = None,
+        captcha: Optional[str] = None,
+        screenshot: Optional[bool] = None,
         *,
         options: Optional[RequestOptions] = None,
     ) -> t.CrawlJob:
         """Starts a crawl (an Idempotency-Key is sent, so a retry never starts a second one). ``max_pages``: default 20,
-        up to the plan's ``maxCrawlPages`` (Free 200, paid plans 1000); PlanLimitError (402) beyond."""
+        up to the plan's ``maxCrawlPages`` (Free 200, paid plans 1000); PlanLimitError (402) beyond. ``url`` and/or ``urls``
+        (up to 100) are the start pages;
+        ``captcha="solve"`` tries the automatic solver; ``screenshot=True`` keeps a PNG per page (``screenshotUrl``)."""
         body = clean({"url": url, "maxPages": max_pages, "maxDepth": max_depth, "sameHost": same_host, "include": as_list(include), "exclude": as_list(exclude),
-                      "format": format, "waitUntil": wait_until, "delayMs": delay_ms, "timeoutMs": timeout_ms, "proxy": proxy, "browser": browser, "blockAds": block_ads})
+                      "format": format, "waitUntil": wait_until, "delayMs": delay_ms, "timeoutMs": timeout_ms, "proxy": proxy, "browser": browser, "blockAds": block_ads,
+                      "urls": as_list(urls), "captcha": captcha, "screenshot": screenshot})
         return self._c._json("POST", "/v1/crawls", json=body, options=options)
 
     def get(self, crawl_id: str, limit: Optional[int] = None, after: Optional[str] = None, *, options: Optional[RequestOptions] = None) -> t.CrawlJob:

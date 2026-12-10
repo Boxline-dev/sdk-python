@@ -3,6 +3,14 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
+## 3.4.0 (unreleased)
+
+Crawls take several start pages, return structured pages and can solve CAPTCHAs and take screenshots. Additions only; nothing breaks.
+
+- `crawl.start`: `urls` (more start pages, one crawl, shared `maxPages`), `captcha: "solve"` and `screenshot`.
+- Every crawled page has `metadata` (description, meta tags), `social` (Open Graph, Twitter) and `screenshotUrl`.
+- The new webhook event `crawl.page` is sent as each page finishes (with its full content).
+
 ## 3.3.0 (2026-10-29)
 
 A key for one run, OpenRouter as a fifth provider, and Claude prompt caching on your own Anthropic key. Additions only; nothing breaks.

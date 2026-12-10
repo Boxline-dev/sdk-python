@@ -812,6 +812,10 @@ class CrawlPage(TypedDict):
     title: Optional[str]
     depth: int
     content: Optional[str]
+    metadata: Optional[Dict[str, Any]]
+    social: Optional[Dict[str, Any]]
+    #: The page's PNG (needs the API key), or None.
+    screenshotUrl: Optional[str]
     captcha: Optional[CaptchaKind]
     error: Optional[str]
 
@@ -1303,6 +1307,7 @@ WebhookEventType = Literal[
     "captcha.waiting",
     "captcha.solved",
     "captcha.failed",
+    "crawl.page",
     "crawl.finished",
     "task_run.started",
     "task_run.finished",
@@ -1612,6 +1617,11 @@ class CaptchaFailedEvent(_TypedEvent):
     data: WebhookCaptchaOutcomeData
 
 
+class CrawlPageEvent(_TypedEvent):
+    type: Literal["crawl.page"]
+    data: Dict[str, Any]
+
+
 class CrawlFinishedEvent(_TypedEvent):
     type: Literal["crawl.finished"]
     data: Dict[str, Any]
@@ -1695,6 +1705,7 @@ WebhookEventPayload = Union[
     CaptchaWaitingEvent,
     CaptchaSolvedEvent,
     CaptchaFailedEvent,
+    CrawlPageEvent,
     CrawlFinishedEvent,
     TaskRunStartedEvent,
     TaskRunFinishedEvent,
