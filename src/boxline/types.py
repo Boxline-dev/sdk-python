@@ -112,8 +112,8 @@ class Plan(TypedDict):
     webhookEndpoints: NotRequired[Optional[int]]
     #: Days an ended session's recording, logs and agent-run steps are kept (then deleted; the session stays).
     retentionDays: NotRequired[int]
-    #: The most pages one crawl may ask for (Free 200, paid plans 1000).
-    maxCrawlPages: NotRequired[int]
+    #: The most pages one crawl may ask for (Free 200, Hobby and Startup 1000); None = no plan limit (Scale), 100,000 per crawl at most.
+    maxCrawlPages: NotRequired[Optional[int]]
     #: Tasks a project may have; None = no plan limit (1,000 per project at most).
     tasks: NotRequired[Optional[int]]
     #: Tasks with a schedule switched on; 0 = no schedules, None = no limit.

@@ -1751,7 +1751,7 @@ class Crawl:
         options: Optional[RequestOptions] = None,
     ) -> t.CrawlJob:
         """Starts a crawl (an Idempotency-Key is sent, so a retry never starts a second one). ``max_pages``: default 20,
-        up to the plan's ``maxCrawlPages`` (Free 200, paid plans 1000); PlanLimitError (402) beyond. ``url`` and/or ``urls``
+        up to the plan's ``maxCrawlPages`` (Free 200, Hobby and Startup 1000, Scale no plan limit; 100,000 at most); PlanLimitError (402) beyond. ``url`` and/or ``urls``
         (up to 100) are the start pages;
         ``captcha="solve"`` tries the automatic solver; ``screenshot=True`` keeps a PNG per page (``screenshotUrl``)."""
         body = clean({"url": url, "maxPages": max_pages, "maxDepth": max_depth, "sameHost": same_host, "include": as_list(include), "exclude": as_list(exclude),
