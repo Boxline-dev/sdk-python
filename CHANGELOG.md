@@ -3,6 +3,10 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- `crawl.start(render="auto" | "browser")` (default `"auto"`: pages are loaded without JavaScript and rendered in a full browser only when they need it, so crawls finish much faster). Each crawled page has `render` (`"static"` or `"browser"`).
+
 ## 3.4.0 (2026-12-11)
 
 Crawls take several start pages, return structured pages and can solve CAPTCHAs and take screenshots. Additions only; nothing breaks.

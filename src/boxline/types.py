@@ -819,6 +819,8 @@ class CrawlPage(TypedDict):
     #: The page's PNG (needs the API key), or None.
     screenshotUrl: Optional[str]
     captcha: Optional[CaptchaKind]
+    #: How the page was loaded: "static" (no JavaScript) or "browser"; None when it failed.
+    render: Optional[str]
     error: Optional[str]
 
 
