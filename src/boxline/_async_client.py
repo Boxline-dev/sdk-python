@@ -477,8 +477,8 @@ class AsyncProject:
     ) -> t.ModelKey:
         """Saves a provider key and/or the choice of whose key calls use (``use="project"`` needs a saved key,
         ``use="platform"`` a plan with ``platformModels``: 402 otherwise). The provider checks the key first (400
-        ``invalid_model_key``). Runs on your own key have no model charge from Boxline. ``prompt_caching`` (anthropic only):
-        Claude prompt caching for agent runs on your own key, "off", "5m" or "1h" (the cache's lifetime)."""
+        ``invalid_model_key``). Runs on your own key have no model charge from Boxline. ``prompt_caching`` (anthropic and
+        openrouter only; openrouter: its Claude models): Claude prompt caching for agent runs on your own key, "off", "5m" or "1h" (the cache's lifetime)."""
         return await self._c._json("PUT", f"/v1/project/model-keys/{provider}", json=clean({"key": key, "use": use, "promptCaching": prompt_caching}), options=options)
 
     async def delete_model_key(self, provider: t.Provider, *, options: Optional[RequestOptions] = None) -> None:
@@ -2230,7 +2230,8 @@ class AsyncAgent:
         run works, never stored by Boxline, no model charge from Boxline, on every plan. Its provider is ``provider``, else
         the one whose catalog lists ``model``. ``resume`` needs it again. ``provider="openrouter"`` takes any OpenRouter
         model id as ``model`` (e.g. "anthropic/claude-sonnet-4.5"); its ``costUsd`` is what OpenRouter reports.
-        ``prompt_caching`` ("off", "5m", "1h"): Claude prompt caching for this run, with your own Anthropic key only
+        ``prompt_caching`` ("off", "5m", "1h"): Claude prompt caching for this run, with your own key only:
+        provider "anthropic", or "openrouter" with an "anthropic/…" model
         (``model_key`` or the project's own key); default: the project key's setting, "off" with ``model_key``."""
         body = clean(
             {

@@ -164,7 +164,8 @@ class ModelKey(TypedDict):
     lastUsedAt: Optional[str]
     #: The platform can make calls for this provider for this project (a server key exists and the plan includes it).
     platformAvailable: bool
-    #: anthropic: Claude prompt caching for agent runs on the project's own key ("off" by default); None for the others.
+    #: anthropic and openrouter (its anthropic/… models): Claude prompt caching for agent runs on the project's own key
+    #: ("off" by default); None for the others.
     promptCaching: NotRequired[Optional[Literal["off", "5m", "1h"]]]
 
 
@@ -1066,7 +1067,7 @@ class AgentRun(TypedDict):
     model: str
     #: Whose key pays for the run's model calls: "project" (the project's own key) or "run" (``model_key``): no model charge from Boxline.
     keySource: CallKeySource
-    #: Claude prompt caching the run used ("5m" or "1h": the project's own key with promptCaching on), or None.
+    #: Claude prompt caching the run used ("5m" or "1h": an own Anthropic or OpenRouter key with promptCaching on), or None.
     promptCache: NotRequired[Optional[Literal["5m", "1h"]]]
     mode: NotRequired[AgentMode]
     #: Its limits: steps (None: none), model cost in USD (None: none), tool errors in a row.
