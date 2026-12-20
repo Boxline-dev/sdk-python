@@ -88,7 +88,7 @@ class PlanFeatures(TypedDict, total=False):
     webSearch: bool
     #: Credentials of type "password" (with their 2FA codes).
     loginDetails: bool
-    #: Model calls on Boxline's keys; without it (Free) a project runs models on its own keys only.
+    #: Model calls on Boxline's keys; without it (Free) a project runs models on its own keys only (a saved key, or ``model_key``; 402 ``feature_not_in_plan`` without one).
     platformModels: bool
 
 
@@ -116,6 +116,16 @@ class Plan(TypedDict):
     maxCrawlPages: NotRequired[Optional[int]]
     #: Crawls one organization may have running at once (Free 2, Hobby 5, Startup 10, Scale 25); None = no limit. A crawl beyond it answers 429 ``too_many_crawls``.
     maxRunningCrawls: NotRequired[Optional[int]]
+    #: Crawl pages the organization may use per calendar month (UTC), all crawls together; None or absent = no limit. Beyond it (and the starter pages): 402 ``plan_limit``.
+    crawlPagesPerMonth: NotRequired[Optional[int]]
+    #: Managed proxy data and CAPTCHA solves within the monthly caps are included, not charged to credit.
+    proxyCaptchaIncluded: NotRequired[bool]
+    #: One-time starter credit (USD of usage) a lifetime-deal license gives once; used after the month's included credit, never expires.
+    starterUsd: NotRequired[float]
+    #: One-time crawl pages a lifetime-deal license gives once; used after ``crawlPagesPerMonth``, never expire.
+    starterCrawlPages: NotRequired[int]
+    #: Sessions are refused (402 ``out_of_credit``) and stopped when the credit is used up: no overage.
+    creditEnforced: NotRequired[bool]
     #: Tasks a project may have; None = no plan limit (1,000 per project at most).
     tasks: NotRequired[Optional[int]]
     #: Tasks with a schedule switched on; 0 = no schedules, None = no limit.
