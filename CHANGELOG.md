@@ -3,10 +3,13 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
-## Unreleased
+## 3.5.0 (2026-12-20)
+
+Plans for lifetime deals and faster crawls. Additions only; nothing breaks.
 
 - `Plan` has `crawlPagesPerMonth`, `proxyCaptchaIncluded`, `starterUsd`, `starterCrawlPages` and `creditEnforced` (lifetime-deal plans: one-time starter packs, and sessions that stop at zero credit with 402 `out_of_credit`). The Free plan runs models on your own key only: without one, a model call answers 402 `feature_not_in_plan` asking you to add your key or send `model_key`.
 - `crawl.start(render="auto" | "browser")` (default `"auto"`: pages are loaded without JavaScript and rendered in a full browser only when they need it, so crawls finish much faster). Each crawled page has `render` (`"static"` or `"browser"`).
+- `prompt_caching` also works on your OpenRouter key and per run for `anthropic/…` models (documentation; the API does it).
 
 ## 3.4.0 (2026-12-11)
 
