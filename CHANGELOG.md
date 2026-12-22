@@ -3,14 +3,14 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
-## Next
+## 3.6.0 (2026-12-22)
 
-### Added
+Session video, live-view input as events, page snapshots and an embeddable live view. Additions only; nothing breaks.
 
-- Real video: `recordVideo: true` on session create records the browser window as an MP4 (15 frames per second); `hasVideo` on the session and `sessions.recording_video(id)` / `session.recording_video()` download it after the session stops.
-- Live-view input as events: clicks, typing, key presses, scrolls, selects and pastes a person makes in the live view are ``action`` events with ``data["by"] == "live"`` (``x``, ``y``, ``target``, ``frame``); text typed into password fields is never kept.
-- ``record_dom=True`` on session create saves the page's HTML after every action event (``data["dom"]``); ``sessions.recording_dom(id, n)`` / ``session.recording_dom(n)`` return it as text. ``recordDom`` on the session.
-- ``embed_origins`` in ``project.set_settings()`` (and ``embedOrigins`` in ``project.settings()``): the sites that may show the live view in a frame.
+- Real video: `record_video=True` on session create records the browser window as an MP4 (15 frames per second); `hasVideo` on the session and `sessions.recording_video(id)` / `session.recording_video()` download it after the session stops.
+- Live-view input as events: clicks, typing, key presses, scrolls, selects and pastes a person makes in the live view are `action` events with `data["by"] == "live"` (`x`, `y`, `target`, `frame`); text typed into password fields is never kept.
+- `record_dom=True` on session create saves the page's HTML after every action event (`data["dom"]`); `sessions.recording_dom(id, n)` / `session.recording_dom(n)` return it as text. `recordDom` on the session.
+- `embed_origins` in `project.set_settings()` (and `embedOrigins` in `project.settings()`): the sites that may show the live view in a frame.
 
 ## 3.5.0 (2026-12-20)
 
