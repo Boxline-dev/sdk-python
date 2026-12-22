@@ -440,14 +440,17 @@ class Project:
         captcha_default: Optional[str] = None,
         default_model: Any = NOT_GIVEN,
         trajectories: Optional[t.TrajectoriesChange] = None,
+        embed_origins: Optional[List[str]] = None,
         *,
         options: Optional[RequestOptions] = None,
     ) -> t.ProjectSettings:
         """Changes the fields you pass (``captcha_default="solve"`` needs a plan with CAPTCHA solving: 402 otherwise).
         ``default_model={"provider": "openai", "model": "gpt-6-luna"}`` is the model used when a request names none;
         ``default_model=None`` clears it. ``trajectories={"enabled": False}`` turns the Trajectories program off for this
-        project (the choice is logged; ``"source"`` is "notice" or "settings", the default)."""
-        body: Dict[str, Any] = clean({"captchaDefault": captcha_default, "trajectories": trajectories})
+        project (the choice is logged; ``"source"`` is "notice" or "settings", the default). ``embed_origins=["https://app.example.com"]``
+        (up to 10, ``https://host[:port]``, a leading ``*.`` wildcard only) lists the sites that may show the live view in a
+        frame; ``[]`` clears it."""
+        body: Dict[str, Any] = clean({"captchaDefault": captcha_default, "trajectories": trajectories, "embedOrigins": embed_origins})
         if default_model is not NOT_GIVEN:
             body["defaultModel"] = default_model  # None clears it
         return self._c._json("PUT", "/v1/project/settings", json=body, options=options)
@@ -522,6 +525,8 @@ class Sessions:
         profile: Optional[Union[str, JSON]] = None,
         persist_profile: bool = False,
         record_session: Optional[bool] = None,
+        record_video: Optional[bool] = None,
+        record_dom: Optional[bool] = None,
         setup: Optional[Sequence[str]] = None,
         proxy: Optional[Proxy] = None,
         captcha: Optional[str] = None,
@@ -588,6 +593,8 @@ class Sessions:
                 "userMetadata": user_metadata,
                 "profile": ctx,
                 "recordSession": record_session,
+                "recordVideo": record_video,
+                "recordDom": record_dom,
                 "setup": as_list(setup),
                 "proxy": proxy,
                 "captcha": captcha,
@@ -654,7 +661,7 @@ class Sessions:
         ``locale``, ``timezone``), ``block_ads`` and ``cookie_banners`` (both at once), plus ``rotate_proxy=True`` (a new
         proxy IP now; 400 without a proxy) and ``rotate_urls=True`` (new signed connect, live and terminal URLs: every
         earlier one stops working). What is fixed when the session is created (``browser`` or ``shell`` on or off,
-        viewport, profile, record_session, setup, extensions, env, credentials) is not here: NotUpdatableError.
+        viewport, profile, record_session, record_video, record_dom, setup, extensions, env, credentials) is not here: NotUpdatableError.
         SessionNotRunningError for a session that is not running."""
         body = clean(
             {
@@ -824,6 +831,21 @@ class Sessions:
     def recording_frame(self, session_id: str, index: int, *, options: Optional[RequestOptions] = None) -> bytes:
         """One replay frame as JPEG bytes."""
         return self._c._bytes("GET", f"/v1/sessions/{seg(session_id)}/recording/frames/{int(index)}", options=options)
+
+    def recording_dom(self, session_id: str, n: int, *, options: Optional[RequestOptions] = None) -> str:
+        """The page's HTML after an action, as text (created with ``record_dom=True``; ``n`` is ``data["dom"]`` of the
+        action event). It is the customer's page: read it, store it, never run it."""
+        return (self._c._bytes("GET", f"/v1/sessions/{seg(session_id)}/recording/snapshots/{int(n)}", options=options)).decode("utf-8", "replace")
+
+    def recording_video(self, session_id: str, *, options: Optional[RequestOptions] = None) -> bytes:
+        """The session's MP4 video (created with ``record_video=True``; after it stopped). Waits up to a minute while the
+        parts are joined; raises ConflictError (409 ``session_running``) while it runs and NotFoundError without a video."""
+        for _ in range(30):
+            res = self._c._send("GET", f"/v1/sessions/{seg(session_id)}/recording/video", options=options)
+            if res.status_code != 202:
+                return res.content
+            time.sleep(2)
+        raise TimeoutError("the video is still being put together; try again in a moment")
 
 
 class SessionFiles:
@@ -1379,6 +1401,14 @@ class Session:
     def recording_frame(self, index: int, *, options: Optional[RequestOptions] = None) -> bytes:
         """One replay frame as JPEG bytes."""
         return self._c.sessions.recording_frame(self.id, index, options=options)
+
+    def recording_dom(self, n: int, *, options: Optional[RequestOptions] = None) -> str:
+        """The page's HTML after an action (``record_dom=True``; ``n`` is ``data["dom"]`` of the action event)."""
+        return self._c.sessions.recording_dom(self.id, n, options=options)
+
+    def recording_video(self, *, options: Optional[RequestOptions] = None) -> bytes:
+        """The session's MP4 video (``record_video=True``; after it stopped)."""
+        return self._c.sessions.recording_video(self.id, options=options)
 
 
 class Mouse:

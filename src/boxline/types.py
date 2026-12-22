@@ -147,6 +147,8 @@ class ProjectSettings(TypedDict):
     captchaDefaultEffective: CaptchaMode
     #: The model used when a request names no provider or model (None: the server default).
     defaultModel: Optional["DefaultModel"]
+    #: Sites that may show the live view in a frame (see ``set_settings``).
+    embedOrigins: List[str]
     #: The Trajectories program: whether sessions may be used for trajectory datasets, and the notice (see the Terms of
     #: Service and Privacy Policy).
     trajectories: "Trajectories"
@@ -283,6 +285,8 @@ class SessionSpec(TypedDict, total=False):
     #: ``{"id": "prof_…", "persist": True}``: start from a profile, and save the logins back into it at the end.
     profile: Dict[str, Any]
     recordSession: bool
+    recordVideo: bool
+    recordDom: bool
     #: Shell commands run at start and again after a resume (needs a shell).
     setup: List[str]
     #: A proxy (see ``sessions.create``): ``True``, one proxy dict or a list of rules.
@@ -343,7 +347,12 @@ class SessionData(TypedDict):
     recoveries: int
     error: Optional[str]
     recordSession: bool
+    recordVideo: bool
+    #: The page's HTML is saved after every action event (``recording_dom``).
+    recordDom: bool
     hasRecording: bool
+    #: An MP4 video can be downloaded (``recording_video``): true some seconds after the session stops.
+    hasVideo: bool
     setup: List[str]
     setupStatus: Literal["none", "running", "done", "failed"]
     setupError: Optional[str]
@@ -390,6 +399,25 @@ class ActionResult(TypedDict):
     #: A stable error code when there is one (e.g. "captcha_timeout"; for ``login``: "credential_login_failed",
     #: "credential_login_timeout", "credential_code_timeout", "credential_link_wrong_site").
     code: NotRequired[str]
+    #: Sessions with ``record_dom``: the number of the page's HTML saved after the action (``recording_dom``).
+    dom: NotRequired[int]
+    #: The saved page was cut at 5 MB.
+    domTruncated: NotRequired[bool]
+    #: ``by`` "live": where (the page's CSS pixels) and on what the person acted.
+    x: NotRequired[int]
+    y: NotRequired[int]
+    target: NotRequired[Dict[str, str]]
+    #: ``by`` "live": the typed or pasted text, or the chosen option. Never kept for a password field (``masked``).
+    value: NotRequired[str]
+    masked: NotRequired[bool]
+    length: NotRequired[int]
+    #: ``by`` "live", press: the key or shortcut (``Enter``, ``Ctrl+A``).
+    key: NotRequired[str]
+    button: NotRequired[Literal["middle", "right"]]
+    clickCount: NotRequired[int]
+    #: ``by`` "live", scroll: the gesture's totals.
+    deltaX: NotRequired[int]
+    deltaY: NotRequired[int]
     #: ``login``: the agent run that signed in (also in its value when it worked).
     runId: NotRequired[str]
     ms: int
@@ -562,9 +590,9 @@ class ActionEventData(TypedDict):
 
     #: The action name (``click``, ``goto``, ``step``, ...).
     action: str
-    #: ``api`` (the Actions API, computer and MCP browser tools included), ``agent`` (an agent run's browser tools) or
+    #: ``api`` (the Actions API, computer and MCP browser tools included), ``live`` (a person in the live view), ``agent`` (an agent run's browser tools) or
     #: ``script`` (a playground script's ``step()`` or ``extract()``).
-    by: Literal["api", "agent", "script"]
+    by: Literal["api", "live", "agent", "script"]
     #: ``by`` "agent": the run and its step number (the step's ``n``).
     runId: NotRequired[str]
     step: NotRequired[int]

@@ -372,7 +372,7 @@ class ShellDisabledError(BoxlineError):
 
 class NotUpdatableError(BoxlineError):
     """400 ``not_updatable``: ``sessions.update`` named a field that is fixed when the session is created (``browser`` on
-    or off, ``shell``, ``viewport``, ``profile``, ``recordSession``, ``setup``, ``extensions``, ``env``,
+    or off, ``shell``, ``viewport``, ``profile``, ``recordSession``, ``recordVideo``, ``recordDom``, ``setup``, ``extensions``, ``env``,
     ``credentials``); the message names it."""
 
 
