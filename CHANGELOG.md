@@ -3,7 +3,7 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
-## Unreleased
+## 3.9.0 (2026-12-23)
 
 Tabs by id. `tabs()` gives each tab an `id` (the `tabId` of its events; it stays while the tab is open) and lists tabs in
 the order they were opened, the same on every call; `current` is the tab in front of the browser, which the live view
