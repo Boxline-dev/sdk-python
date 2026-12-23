@@ -281,6 +281,8 @@ class SessionSpec(TypedDict, total=False):
     idleTimeout: Optional[int]
     keepAlive: bool
     viewport: Viewport
+    #: False hides the browser's tabs and address bar (kiosk); default True: Chrome's real window.
+    browserUi: bool
     userMetadata: Dict[str, Any]
     #: ``{"id": "prof_…", "persist": True}``: start from a profile, and save the logins back into it at the end.
     profile: Dict[str, Any]
@@ -330,12 +332,16 @@ class SessionData(TypedDict):
     connectUrl: Optional[str]
     #: The live view page; None without a browser, or unless the session is running.
     liveUrl: Optional[str]
+    #: A view-only link to the same live view (everything the viewer sends is dropped); None without a browser.
+    liveViewUrl: Optional[str]
     #: The terminal WebSocket; None without a shell, or unless the session is running.
     terminalUrl: Optional[str]
     #: The proxy or proxy rules as given, never with passwords; None without one.
     proxy: Union[None, Dict[str, Any], List[Dict[str, Any]]]
     browserSettings: BrowserSettings
     viewport: Optional[Viewport]
+    #: False when the browser's tabs and address bar are hidden (``browser_ui=False`` at create) and without a browser.
+    browserUi: bool
     trajectoriesEligible: bool
     captcha: CaptchaMode
     attention: Optional[CaptchaAttention]
@@ -602,6 +608,9 @@ class ActionEventData(TypedDict):
     frame: NotRequired[int]
     #: A failure's API error code, when it has one (e.g. ``provider_unavailable``, ``feature_not_in_plan``).
     code: NotRequired[str]
+    #: ``by`` "live", action "upload": a file the person chose for the page from their own computer (name and size only).
+    fileName: NotRequired[str]
+    size: NotRequired[int]
 
 
 class FilesEventData(TypedDict):
@@ -628,6 +637,10 @@ class SessionEvent(TypedDict):
     resourceType: NotRequired[str]
     durationMs: NotRequired[int]
     tabId: NotRequired[str]
+    #: Where the event is in the session's video (``sessions.recording_video``), in ms from its start: None when the
+    #: session has no video, filming was paused or not started then, or its minute is not stored yet. Set on listed
+    #: events; events pushed on the live stream do not carry it.
+    videoMs: NotRequired[Optional[int]]
     #: ``exec`` events: an ``ExecEventData``; ``action`` events: an ``ActionEventData``; ``files`` events: a
     #: ``FilesEventData``; the other types: a dict of their own facts.
     data: NotRequired[Union[ExecEventData, ActionEventData, FilesEventData, Dict[str, Any]]]
@@ -1343,6 +1356,8 @@ WebhookEventType = Literal[
     "session.expiring",
     "session.stopped",
     "session.deleted",
+    "recording.ready",
+    "recording.failed",
     "agent_run.started",
     "agent_run.waiting",
     "agent_run.resumed",
@@ -1457,6 +1472,27 @@ class WebhookSessionExpiringData(TypedDict):
     sessionId: str
     expiresAt: str
     secondsLeft: int
+    userMetadata: Optional[Dict[str, Any]]
+    userMetadataTruncated: NotRequired[bool]
+
+
+class WebhookRecordingReadyData(TypedDict):
+    """``recording.ready``: the session's video is stored. ``durationMs`` is its length; events' ``videoMs`` count from its start."""
+
+    sessionId: str
+    durationMs: int
+    bytes: int
+    parts: int
+    userMetadata: Optional[Dict[str, Any]]
+    userMetadataTruncated: NotRequired[bool]
+
+
+class WebhookRecordingFailedData(TypedDict):
+    """``recording.failed``: a session with ``record_video`` ended without a video."""
+
+    sessionId: str
+    reason: Literal["no_footage", "no_room", "join_failed"]
+    message: str
     userMetadata: Optional[Dict[str, Any]]
     userMetadataTruncated: NotRequired[bool]
 
@@ -1625,6 +1661,16 @@ class SessionDeletedEvent(_TypedEvent):
     data: Dict[str, Any]
 
 
+class RecordingReadyEvent(_TypedEvent):
+    type: Literal["recording.ready"]
+    data: WebhookRecordingReadyData
+
+
+class RecordingFailedEvent(_TypedEvent):
+    type: Literal["recording.failed"]
+    data: WebhookRecordingFailedData
+
+
 class AgentRunStartedEvent(_TypedEvent):
     type: Literal["agent_run.started"]
     data: WebhookAgentRunStartedData
@@ -1741,6 +1787,8 @@ WebhookEventPayload = Union[
     SessionExpiringEvent,
     SessionStoppedEvent,
     SessionDeletedEvent,
+    RecordingReadyEvent,
+    RecordingFailedEvent,
     AgentRunStartedEvent,
     AgentRunWaitingEvent,
     AgentRunResumedEvent,
@@ -1808,4 +1856,6 @@ class Extension(TypedDict):
     files: int
     #: Of the zip.
     sha256: str
+    #: The Chrome Web Store id it was added from; None for an upload.
+    webStoreId: Optional[str]
     createdAt: str

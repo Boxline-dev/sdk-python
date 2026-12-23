@@ -54,6 +54,21 @@ def test_upload_sends_the_raw_zip_with_a_key_and_retries_with_the_same_key() -> 
     assert b.headers["idempotency-key"] == a.headers["idempotency-key"]
 
 
+def test_add_from_the_web_store_by_id_sends_json_with_a_key_kept_across_a_retry() -> None:
+    f = Fake(api_error(503, "unavailable", NO_WAIT), reply({**EXT, "webStoreId": "a" * 32}, 201))
+    assert f.sync().extensions.upload(web_store_id="a" * 32)["webStoreId"] == "a" * 32
+    a, b = f.requests
+    assert (a.method, a.url.path) == ("POST", "/v1/extensions")
+    assert a.headers["content-type"].startswith("application/json")
+    assert f.body(0) == {"webStoreId": "a" * 32}
+    assert UUID4.match(a.headers["idempotency-key"])
+    assert b.headers["idempotency-key"] == a.headers["idempotency-key"]
+    with pytest.raises(ValueError):
+        f.sync().extensions.upload()
+    with pytest.raises(ValueError):
+        f.sync().extensions.upload(b"PK", web_store_id="a" * 32)
+
+
 def test_upload_from_a_path_bytearray_and_async(tmp_path: pathlib.Path) -> None:
     file = tmp_path / "ext.zip"
     file.write_bytes(b"PK\x09")

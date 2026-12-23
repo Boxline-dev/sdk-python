@@ -335,3 +335,22 @@ def test_on_captcha_stops_by_itself_when_the_session_ends() -> None:
     stop()
     # The first poll sees the session is not RUNNING and the watcher ends: no endless polling afterwards.
     assert calls["events"] <= 6
+
+
+def test_browser_ui_and_the_view_only_live_link() -> None:
+    f = Fake(lambda r: reply(session(liveViewUrl="http://x/view", browserUi=False), 201))
+    s = f.sync().sessions.create(browser_ui=False)
+    assert f.body(0)["browserUi"] is False
+    assert s.live_view_url == "http://x/view" and s.data["browserUi"] is False and s.browser_ui is False
+    # left out unless asked for
+    f.sync().sessions.create()
+    assert "browserUi" not in f.body(1)
+
+
+def test_browser_ui_and_the_view_only_live_link_async() -> None:
+    async def run() -> None:
+        f = Fake(lambda r: reply(session(liveViewUrl="http://x/view"), 201))
+        s = await f.async_().sessions.create(browser_ui=False)
+        assert f.body(0)["browserUi"] is False and s.live_view_url == "http://x/view"
+
+    asyncio.run(run())

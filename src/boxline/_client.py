@@ -521,6 +521,7 @@ class Sessions:
         timeout: Optional[int] = None,
         keep_alive: Optional[bool] = None,
         viewport: Optional[Dict[str, int]] = None,
+        browser_ui: Optional[bool] = None,
         user_metadata: Optional[JSON] = None,
         profile: Optional[Union[str, JSON]] = None,
         persist_profile: bool = False,
@@ -573,6 +574,8 @@ class Sessions:
         them); ``cookie_banners`` is ``"reject"`` (the default: "Reject all" / "Necessary only", never accept) or
         ``"off"``; ``extensions`` are uploaded extension ids (``extensions.upload``, at most 10, set at start only).
         An extension sees every page and every typed value in the session: use only ones you trust.
+        ``browser_ui=False`` hides the browser's own tabs and address bar (kiosk): the live view, the video and the recording's
+        frames show the page only (default: Chrome's real window; fixed at create).
 
         ``env`` (needs ``shell=True``): variables for the session's shell, ``{"NAME": "value"}``: new terminals, exec,
         scripts and ``setup`` commands get them, and they are set again on every new machine (resume, recovery).
@@ -590,6 +593,7 @@ class Sessions:
                 "timeout": timeout,
                 "keepAlive": keep_alive,
                 "viewport": viewport,
+                "browserUi": browser_ui,
                 "userMetadata": user_metadata,
                 "profile": ctx,
                 "recordSession": record_session,
@@ -661,7 +665,7 @@ class Sessions:
         ``locale``, ``timezone``), ``block_ads`` and ``cookie_banners`` (both at once), plus ``rotate_proxy=True`` (a new
         proxy IP now; 400 without a proxy) and ``rotate_urls=True`` (new signed connect, live and terminal URLs: every
         earlier one stops working). What is fixed when the session is created (``browser`` or ``shell`` on or off,
-        viewport, profile, record_session, record_video, record_dom, setup, extensions, env, credentials) is not here: NotUpdatableError.
+        viewport, browser_ui, profile, record_session, record_video, record_dom, setup, extensions, env, credentials) is not here: NotUpdatableError.
         SessionNotRunningError for a session that is not running."""
         body = clean(
             {
@@ -837,6 +841,12 @@ class Sessions:
         action event). It is the customer's page: read it, store it, never run it."""
         return (self._c._bytes("GET", f"/v1/sessions/{seg(session_id)}/recording/snapshots/{int(n)}", options=options)).decode("utf-8", "replace")
 
+    def recording_playlist(self, session_id: str, *, options: Optional[RequestOptions] = None) -> str:
+        """The video while the session runs, as an HLS playlist (text): the stored one-minute parts, about a minute behind;
+        ``#EXT-X-ENDLIST`` once the session stopped. The segment links in it are signed and last an hour: fetch it again to
+        refresh them. Raises NotFoundError when the session has no video or no part is stored yet."""
+        return (self._c._bytes("GET", f"/v1/sessions/{seg(session_id)}/recording/video.m3u8", options=options)).decode("utf-8", "replace")
+
     def recording_video(self, session_id: str, *, options: Optional[RequestOptions] = None) -> bytes:
         """The session's MP4 video (created with ``record_video=True``; after it stopped). Waits up to a minute while the
         parts are joined; raises ConflictError (409 ``session_running``) while it runs and NotFoundError without a video."""
@@ -976,6 +986,16 @@ class Session:
     @property
     def live_url(self) -> Optional[str]:
         return self.data.get("liveUrl")
+
+    @property
+    def live_view_url(self) -> Optional[str]:
+        """A view-only link to the live view: the viewer cannot click or type. None without a browser."""
+        return self.data.get("liveViewUrl")
+
+    @property
+    def browser_ui(self) -> bool:
+        """Whether the browser shows its own tabs and address bar (`browserUi`); False: the page only."""
+        return self.data.get("browserUi", True) is not False
 
     @property
     def terminal_url(self) -> Optional[str]:
@@ -1405,6 +1425,10 @@ class Session:
     def recording_dom(self, n: int, *, options: Optional[RequestOptions] = None) -> str:
         """The page's HTML after an action (``record_dom=True``; ``n`` is ``data["dom"]`` of the action event)."""
         return self._c.sessions.recording_dom(self.id, n, options=options)
+
+    def recording_playlist(self, *, options: Optional[RequestOptions] = None) -> str:
+        """The video while the session runs, as an HLS playlist (``record_video=True``)."""
+        return self._c.sessions.recording_playlist(self.id, options=options)
 
     def recording_video(self, *, options: Optional[RequestOptions] = None) -> bytes:
         """The session's MP4 video (``record_video=True``; after it stopped)."""
@@ -2121,10 +2145,27 @@ class Extensions:
     def __init__(self, client: Boxline) -> None:
         self._c = client
 
-    def upload(self, zip: Union[bytes, bytearray, str, "os.PathLike[str]"], *, options: Optional[RequestOptions] = None) -> t.Extension:
+    def upload(
+        self,
+        zip: Union[bytes, bytearray, str, "os.PathLike[str]", None] = None,
+        *,
+        web_store_id: Optional[str] = None,
+        options: Optional[RequestOptions] = None,
+    ) -> t.Extension:
         """Uploads an unpacked extension as a zip, at most 10 MB: its bytes, or a file path. It is checked before it is
         stored (InvalidExtensionError says why; PayloadTooLargeError over 10 MB; LimitReachedError beyond 100
-        extensions). An Idempotency-Key is sent, so a retry never stores it twice."""
+        extensions). An Idempotency-Key is sent, so a retry never stores it twice.
+
+        ``web_store_id="<id>"`` (instead of a zip) adds an extension from the Chrome Web Store by its id (the 32 letters at
+        the end of its store address): the API fetches it and checks it exactly like an upload (NotFoundError when the store
+        has no such extension)."""
+        if web_store_id is not None:
+            if zip is not None:
+                raise ValueError("pass a zip or web_store_id, not both")
+            res = self._c._json("POST", "/v1/extensions", json={"webStoreId": web_store_id}, options=options)
+            return res
+        if zip is None:
+            raise ValueError("pass a zip or web_store_id")
         if isinstance(zip, (bytes, bytearray)):
             content = bytes(zip)
         else:
