@@ -291,6 +291,8 @@ class SessionSpec(TypedDict, total=False):
     recordVideo: bool
     recordDom: bool
     recordAddressBar: bool
+    videoClickMarks: bool
+    recordMousePath: bool
     #: Shell commands run at start and again after a resume (needs a shell).
     setup: List[str]
     #: A proxy (see ``sessions.create``): ``True``, one proxy dict or a list of rules.
@@ -360,6 +362,10 @@ class SessionData(TypedDict):
     recordDom: bool
     #: What a person types in the live view's address bar is kept (``record_address_bar``, default True).
     recordAddressBar: bool
+    #: The MP4 marks where each live click landed (``video_click_marks``).
+    videoClickMarks: bool
+    #: The live view's pointer path is sampled (``record_mouse_path``; ``recording_mouse``).
+    recordMousePath: bool
     hasRecording: bool
     #: An MP4 video can be downloaded (``recording_video``): true some seconds after the session stops.
     hasVideo: bool
@@ -1886,3 +1892,22 @@ class Extension(TypedDict):
     #: The Chrome Web Store id it was added from; None for an upload.
     webStoreId: Optional[str]
     createdAt: str
+
+
+class MouseSample(TypedDict):
+    """One sample of the live view's pointer path (``record_mouse_path``): screen pixels, as ``data["screen"]``."""
+
+    n: int
+    at: str
+    x: int
+    y: int
+    #: Bit mask: 1 left, 2 middle, 4 right.
+    buttons: int
+    #: The sample's place in the session's video (None without one there).
+    videoMs: Optional[int]
+
+
+class MousePathPage(TypedDict):
+    data: List[MouseSample]
+    #: Pass as ``after`` for the next page; None at the end.
+    next: Optional[int]

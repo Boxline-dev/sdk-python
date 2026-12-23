@@ -3,6 +3,13 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
+## 3.11.0 (2026-12-23)
+
+Click marks and the mouse path. `video_click_marks` on create (needs video recording) draws a red ring for 0.4 s in the MP4 where each
+live click landed; frames stay clean. `record_mouse_path` on create samples the live view's pointer, at most 20 a second, in screen
+pixels; read it with `recording_mouse(session_id, after=, limit=)` (`data`: `n`, `at`, `x`, `y`, `buttons`, `videoMs`; `next`). Sessions carry both. Additions
+only; nothing breaks.
+
 ## 3.10.0 (2026-12-23)
 
 Live-view input on Chrome's own window says which control was used: action events have `control` (`tab`, `newTab`,

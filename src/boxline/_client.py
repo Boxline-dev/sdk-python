@@ -529,6 +529,8 @@ class Sessions:
         record_video: Optional[bool] = None,
         record_dom: Optional[bool] = None,
         record_address_bar: Optional[bool] = None,
+        video_click_marks: Optional[bool] = None,
+        record_mouse_path: Optional[bool] = None,
         setup: Optional[Sequence[str]] = None,
         proxy: Optional[Proxy] = None,
         captcha: Optional[str] = None,
@@ -570,6 +572,10 @@ class Sessions:
         ``record_address_bar`` (default ``True``): keep what a person types or pastes in the live view's address bar
         (``data["value"]`` of the action event, without a URL's ``user:password@``); ``False`` keeps its length only.
 
+        ``video_click_marks=True`` (needs ``record_video=True``): the MP4 shows a red ring for 0.4 s where each live click
+        landed; frames stay clean. ``record_mouse_path=True``: the live view's pointer is sampled, at most 20 a second
+        (``recording_mouse``).
+
         ``browser_options``: ``{"mode": "realistic"}`` is the full real-desktop identity — it puts the clock and
         language on the proxy's country and presents as Chrome on Windows by default (paid plans); ``{"locale": "de-DE", "timezone": "Europe/Berlin"}`` sets them yourself. It never changes what the
         browser reports about itself. ``{"platform": "windows"}`` (opt-in, paid plans; ``"linux"``, ``"mac"`` or
@@ -605,6 +611,8 @@ class Sessions:
                 "recordVideo": record_video,
                 "recordDom": record_dom,
                 "recordAddressBar": record_address_bar,
+                "videoClickMarks": video_click_marks,
+                "recordMousePath": record_mouse_path,
                 "setup": as_list(setup),
                 "proxy": proxy,
                 "captcha": captcha,
@@ -671,7 +679,7 @@ class Sessions:
         ``locale``, ``timezone``), ``block_ads`` and ``cookie_banners`` (both at once), plus ``rotate_proxy=True`` (a new
         proxy IP now; 400 without a proxy) and ``rotate_urls=True`` (new signed connect, live and terminal URLs: every
         earlier one stops working). What is fixed when the session is created (``browser`` or ``shell`` on or off,
-        viewport, browser_ui, profile, record_session, record_video, record_dom, record_address_bar, setup, extensions, env, credentials) is not here: NotUpdatableError.
+        viewport, browser_ui, profile, record_session, record_video, record_dom, record_address_bar, video_click_marks, record_mouse_path, setup, extensions, env, credentials) is not here: NotUpdatableError.
         SessionNotRunningError for a session that is not running."""
         body = clean(
             {
@@ -841,6 +849,11 @@ class Sessions:
     def recording_frame(self, session_id: str, index: int, *, options: Optional[RequestOptions] = None) -> bytes:
         """One replay frame as JPEG bytes."""
         return self._c._bytes("GET", f"/v1/sessions/{seg(session_id)}/recording/frames/{int(index)}", options=options)
+
+    def recording_mouse(self, session_id: str, *, after: Optional[int] = None, limit: Optional[int] = None, options: Optional[RequestOptions] = None) -> t.MousePathPage:
+        """The live view's pointer path (created with ``record_mouse_path=True``): ``{"data": [{"n", "at", "x", "y",
+        "buttons", "videoMs"}], "next"}`` in order, screen pixels; pass ``next`` as ``after`` for the next page."""
+        return self._c._json("GET", f"/v1/sessions/{seg(session_id)}/recording/mouse", params={"after": after, "limit": limit}, options=options)
 
     def recording_dom(self, session_id: str, n: int, *, options: Optional[RequestOptions] = None) -> str:
         """The page's HTML after an action, as text (created with ``record_dom=True``; ``n`` is ``data["dom"]`` of the
@@ -1430,6 +1443,10 @@ class Session:
     def recording_frame(self, index: int, *, options: Optional[RequestOptions] = None) -> bytes:
         """One replay frame as JPEG bytes."""
         return self._c.sessions.recording_frame(self.id, index, options=options)
+
+    def recording_mouse(self, *, after: Optional[int] = None, limit: Optional[int] = None, options: Optional[RequestOptions] = None) -> t.MousePathPage:
+        """The live view's pointer path (created with ``record_mouse_path=True``); pass ``next`` as ``after``."""
+        return self._c.sessions.recording_mouse(self.id, after=after, limit=limit, options=options)
 
     def recording_dom(self, n: int, *, options: Optional[RequestOptions] = None) -> str:
         """The page's HTML after an action (``record_dom=True``; ``n`` is ``data["dom"]`` of the action event)."""
