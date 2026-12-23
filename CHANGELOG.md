@@ -3,6 +3,13 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
+## 3.10.0 (2026-12-23)
+
+Live-view input on Chrome's own window says which control was used: action events have `control` (`tab`, `newTab`,
+`closeTab`, `tabStrip`, `back`, `forward`, `reload`, `addressBar`, `menu`, `toolbar`, `dialog`), `toTabId` for tabs, and
+`screen` (window pixels). New live action `hover`: the pointer resting 300 ms on an element of the page (`x`, `y`, `screen`, `target`). Text typed in the address bar is kept by default; `record_address_bar` on create (`false`) keeps its
+length only, and sessions carry it. Additions only; nothing breaks.
+
 ## 3.9.0 (2026-12-23)
 
 Tabs by id. `tabs()` gives each tab an `id` (the `tabId` of its events; it stays while the tab is open) and lists tabs in

@@ -528,6 +528,7 @@ class Sessions:
         record_session: Optional[bool] = None,
         record_video: Optional[bool] = None,
         record_dom: Optional[bool] = None,
+        record_address_bar: Optional[bool] = None,
         setup: Optional[Sequence[str]] = None,
         proxy: Optional[Proxy] = None,
         captcha: Optional[str] = None,
@@ -566,6 +567,9 @@ class Sessions:
         ``attention`` and its ``captcha`` events report it (see ``Session.wait_for_human``). Only enable ``"solve"``
         for sites you are authorised to automate.
 
+        ``record_address_bar`` (default ``True``): keep what a person types or pastes in the live view's address bar
+        (``data["value"]`` of the action event, without a URL's ``user:password@``); ``False`` keeps its length only.
+
         ``browser_options``: ``{"mode": "realistic"}`` is the full real-desktop identity — it puts the clock and
         language on the proxy's country and presents as Chrome on Windows by default (paid plans); ``{"locale": "de-DE", "timezone": "Europe/Berlin"}`` sets them yourself. It never changes what the
         browser reports about itself. ``{"platform": "windows"}`` (opt-in, paid plans; ``"linux"``, ``"mac"`` or
@@ -600,6 +604,7 @@ class Sessions:
                 "recordSession": record_session,
                 "recordVideo": record_video,
                 "recordDom": record_dom,
+                "recordAddressBar": record_address_bar,
                 "setup": as_list(setup),
                 "proxy": proxy,
                 "captcha": captcha,
@@ -666,7 +671,7 @@ class Sessions:
         ``locale``, ``timezone``), ``block_ads`` and ``cookie_banners`` (both at once), plus ``rotate_proxy=True`` (a new
         proxy IP now; 400 without a proxy) and ``rotate_urls=True`` (new signed connect, live and terminal URLs: every
         earlier one stops working). What is fixed when the session is created (``browser`` or ``shell`` on or off,
-        viewport, browser_ui, profile, record_session, record_video, record_dom, setup, extensions, env, credentials) is not here: NotUpdatableError.
+        viewport, browser_ui, profile, record_session, record_video, record_dom, record_address_bar, setup, extensions, env, credentials) is not here: NotUpdatableError.
         SessionNotRunningError for a session that is not running."""
         body = clean(
             {

@@ -290,6 +290,7 @@ class SessionSpec(TypedDict, total=False):
     recordSession: bool
     recordVideo: bool
     recordDom: bool
+    recordAddressBar: bool
     #: Shell commands run at start and again after a resume (needs a shell).
     setup: List[str]
     #: A proxy (see ``sessions.create``): ``True``, one proxy dict or a list of rules.
@@ -357,6 +358,8 @@ class SessionData(TypedDict):
     recordVideo: bool
     #: The page's HTML is saved after every action event (``recording_dom``).
     recordDom: bool
+    #: What a person types in the live view's address bar is kept (``record_address_bar``, default True).
+    recordAddressBar: bool
     hasRecording: bool
     #: An MP4 video can be downloaded (``recording_video``): true some seconds after the session stops.
     hasVideo: bool
@@ -417,6 +420,16 @@ class ActionResult(TypedDict):
     #: ``by`` "live": the typed or pasted text, or the chosen option. Never kept for a password field (``masked``).
     value: NotRequired[str]
     masked: NotRequired[bool]
+    #: ``by`` "live": the input was for Chrome's own window (tabs, address bar, menus, a dialog), not the page.
+    area: NotRequired[str]
+    #: ``area`` "browser": which of Chrome's controls (``"tab"``, ``"newTab"``, ``"closeTab"``, ``"tabStrip"``, ``"back"``,
+    #: ``"forward"``, ``"reload"``, ``"addressBar"``, ``"menu"``, ``"toolbar"``, ``"dialog"``); a click is updated within
+    #: about a second when what it did names it.
+    control: NotRequired[str]
+    #: ``control`` tab, newTab or closeTab: the tab brought to the front, opened or closed.
+    toTabId: NotRequired[str]
+    #: ``by`` "live", click and scroll on the real window: ``{"x", "y"}`` in the screen's pixels, as in the video.
+    screen: NotRequired[Dict[str, int]]
     length: NotRequired[int]
     #: ``by`` "live", press: the key or shortcut (``Enter``, ``Ctrl+A``).
     key: NotRequired[str]
