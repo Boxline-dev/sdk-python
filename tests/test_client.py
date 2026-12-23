@@ -663,6 +663,24 @@ def test_bare_string_steps_get_the_step_time_limit_and_text() -> None:
     assert g.body(0) == {"actions": ["click Sign in"]}
 
 
+def test_tabs_by_id_or_index() -> None:
+    tab_id = "A" * 32
+    f = Fake(reply(session()), _ok({"index": 1, "id": tab_id}))
+    s = f.sync().sessions.get(SESSION_ID)
+    assert s.switch_tab(tab_id) == {"index": 1, "id": tab_id}
+    s.switch_tab(1)
+    s.close_tab(tab_id)
+    s.close_tab(2)
+    s.close_tab()
+    assert [f.body(i)["actions"][0] for i in range(1, len(f.requests))] == [
+        {"action": "switchTab", "id": tab_id},
+        {"action": "switchTab", "index": 1},
+        {"action": "closeTab", "id": tab_id},
+        {"action": "closeTab", "index": 2},
+        {"action": "closeTab"},
+    ]
+
+
 def test_computer_action() -> None:
     screen = {"ok": True, "action": "left_click", "shape": "anthropic", "text": "Clicked at (256, 150)", "screenshot": "aGk=", "mimeType": "image/png", "width": 1024, "height": 576, "scale": 0.8, "cursor": {"x": 512, "y": 300}, "url": "https://example.com/", "title": "Example"}
     f = Fake(reply(session()), reply(screen))

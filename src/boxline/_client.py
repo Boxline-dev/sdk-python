@@ -1325,14 +1325,17 @@ class Session:
     def tabs(self, *, options: Optional[RequestOptions] = None) -> t.TabList:
         return self._one({"action": "tabs"}, options)
 
-    def new_tab(self, url: Optional[str] = None, *, options: Optional[RequestOptions] = None) -> JSON:
+    def new_tab(self, url: Optional[str] = None, *, options: Optional[RequestOptions] = None) -> t.TabRef:
+        """Opens a tab (in front, so later actions work in it); its ``id`` stays while it is open."""
         return self._one(clean({"action": "newTab", "url": url}), options)
 
-    def switch_tab(self, index: int, *, options: Optional[RequestOptions] = None) -> None:
-        self._one({"action": "switchTab", "index": index}, options)
+    def switch_tab(self, tab: Union[int, str], *, options: Optional[RequestOptions] = None) -> t.TabRef:
+        """Brings a tab to the front: its ``id`` from ``tabs()`` (stays while it is open), or its index in their order."""
+        return self._one({"action": "switchTab", **({"id": tab} if isinstance(tab, str) else {"index": tab})}, options)
 
-    def close_tab(self, index: Optional[int] = None, *, options: Optional[RequestOptions] = None) -> None:
-        self._one(clean({"action": "closeTab", "index": index}), options)
+    def close_tab(self, tab: Optional[Union[int, str]] = None, *, options: Optional[RequestOptions] = None) -> None:
+        """Closes a tab (its ``id`` or index), or the current one."""
+        self._one(clean({"action": "closeTab", **({"id": tab} if isinstance(tab, str) else {"index": tab})}), options)
 
     def back(self, *, options: Optional[RequestOptions] = None) -> JSON:
         return self._one({"action": "back"}, options)

@@ -3,6 +3,13 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
+## Unreleased
+
+Tabs by id. `tabs()` gives each tab an `id` (the `tabId` of its events; it stays while the tab is open) and lists tabs in
+the order they were opened, the same on every call; `current` is the tab in front of the browser, which the live view
+shows. `switch_tab(id_or_index)` and `close_tab(id_or_index=None)` take an id or an index; `new_tab()` and `switch_tab()`
+return `{"index", "id"}` (new type `TabRef`). Additions only; nothing breaks.
+
 ## 3.8.0 (2026-12-23)
 
 Stealth mode. `browser_options={"platform": "windows"}` (`"linux"`, `"mac"` or `"windows"`) has a session present as

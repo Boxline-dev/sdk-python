@@ -493,13 +493,26 @@ class PageElements(TypedDict):
 
 class Tab(TypedDict):
     index: int
+    #: The tab's own id (the ``tabId`` of its events); stays while it is open. Prefer it to the index.
+    id: str
     url: str
     title: str
 
 
 class TabList(TypedDict):
+    """The browser's tabs in the order they were opened (the same on every call). ``current`` is the index of the tab in
+    front: where actions work and what the live view shows (it follows the browser, also when a person switches tabs in
+    the live view)."""
+
     current: int
     tabs: List[Tab]
+
+
+class TabRef(TypedDict):
+    """A tab named by ``new_tab`` and ``switch_tab``."""
+
+    index: int
+    id: str
 
 
 class ComputerResult(TypedDict):
