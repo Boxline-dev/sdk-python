@@ -566,8 +566,8 @@ class Sessions:
         ``attention`` and its ``captcha`` events report it (see ``Session.wait_for_human``). Only enable ``"solve"``
         for sites you are authorised to automate.
 
-        ``browser_options``: ``{"mode": "realistic"}`` puts the browser's clock and language on the proxy's
-        country; ``{"locale": "de-DE", "timezone": "Europe/Berlin"}`` sets them yourself. It never changes what the
+        ``browser_options``: ``{"mode": "realistic"}`` is the full real-desktop identity — it puts the clock and
+        language on the proxy's country and presents as Chrome on Windows by default (paid plans); ``{"locale": "de-DE", "timezone": "Europe/Berlin"}`` sets them yourself. It never changes what the
         browser reports about itself. ``{"platform": "windows"}`` (opt-in, paid plans; ``"linux"``, ``"mac"`` or
         ``"windows"``) makes the session present as Chrome on that OS (user agent and client hints only).
 
