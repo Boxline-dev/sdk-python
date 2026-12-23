@@ -247,6 +247,7 @@ class BrowserSettings(TypedDict):
     mode: Literal["standard", "realistic"]
     locale: Optional[str]
     timezone: Optional[str]
+    platform: Optional[Literal["linux", "mac", "windows"]]
 
 
 class CaptchaAttention(TypedDict):

@@ -568,7 +568,8 @@ class Sessions:
 
         ``browser_options``: ``{"mode": "realistic"}`` puts the browser's clock and language on the proxy's
         country; ``{"locale": "de-DE", "timezone": "Europe/Berlin"}`` sets them yourself. It never changes what the
-        browser reports about itself.
+        browser reports about itself. ``{"platform": "windows"}`` (opt-in, paid plans; ``"linux"``, ``"mac"`` or
+        ``"windows"``) makes the session present as Chrome on that OS (user agent and client hints only).
 
         ``block_ads=True`` refuses requests to ad and tracker sites inside the machine (``blocked_requests`` counts
         them); ``cookie_banners`` is ``"reject"`` (the default: "Reject all" / "Necessary only", never accept) or

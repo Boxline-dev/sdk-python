@@ -3,6 +3,13 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
+## 3.8.0 (2026-12-23)
+
+Stealth mode. `browser_options={"platform": "windows"}` (`"linux"`, `"mac"` or `"windows"`) has a session present as
+an ordinary desktop Google Chrome on that OS — the user agent and client hints only. Opt-in; omit it and the session
+stays truthful (Chromium on Linux). One identity per session, not a full fingerprint change; paid plans. The session
+echoes it as `browser_settings["platform"]`. Additions only; nothing breaks.
+
 ## 3.7.0 (2026-12-23)
 
 The live view shows Chrome's real window. Additions only; nothing breaks.
