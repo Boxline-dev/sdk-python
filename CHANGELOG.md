@@ -3,7 +3,7 @@
 All notable changes to `boxline-sdk`, the Python SDK (imported as `boxline`). It follows
 [semantic versioning](https://semver.org).
 
-## Unreleased (next: 3.7.0)
+## 3.7.0 (2026-12-23)
 
 The live view shows Chrome's real window. Additions only; nothing breaks.
 
